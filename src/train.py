@@ -21,6 +21,7 @@ from src.data_loader import (
     FEATURE_COLUMNS,
     PROJECT_ROOT,
     load_dataset,
+    remove_exact_duplicates,
     run_exploratory_analysis,
     split_features_target,
 )
@@ -158,13 +159,23 @@ def train_and_evaluate_all(
     reports_dir.mkdir(parents=True, exist_ok=True)
     cm_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Carregamento e Análise Exploratória
-    df = load_dataset(data_path=data_path)
-    eda_summary = run_exploratory_analysis(df, output_dir=eda_dir)
+    # 1. Carregamento, Análise Exploratória e remoção de duplicatas exatas
+    df_raw = load_dataset(data_path=data_path)
+    eda_summary = run_exploratory_analysis(df_raw, output_dir=eda_dir)
+
+    # Remove duplicatas exatas ANTES da divisão treino/teste para evitar data leakage
+    df, duplicates_removed = remove_exact_duplicates(df_raw)
     X, y = split_features_target(df)
 
-    # 2. Divisão estratificada (80% treino / 20% teste)
+    # 2. Divisão estratificada (80% treino / 20% teste) sem sobreposição exata
     X_train, X_test, y_train, y_test = split_train_test(X, y)
+
+    train_tuples = set(map(tuple, X_train.to_numpy()))
+    test_overlap = sum(1 for row in X_test.to_numpy() if tuple(row) in train_tuples)
+    if test_overlap > 0:
+        raise RuntimeError(
+            f"Detectado vazamento por duplicatas entre treino e teste ({test_overlap} amostras)."
+        )
 
     # 3. Validação cruzada estratificada de 5 folds exclusivamente no conjunto de treino
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
@@ -256,9 +267,12 @@ def train_and_evaluate_all(
     metadata = {
         "dataset": {
             "name": "Banknote Authentication (UCI ML Repository ID 267)",
+            "raw_rows": int(len(df_raw)),
+            "duplicates_removed": int(duplicates_removed),
             "n_rows": int(len(df)),
             "train_rows": int(len(X_train)),
             "test_rows": int(len(X_test)),
+            "train_test_exact_overlap": int(test_overlap),
             "random_state": RANDOM_STATE,
             "feature_columns": FEATURE_COLUMNS,
             "class_labels": CLASS_LABELS,
@@ -294,6 +308,13 @@ def train_and_evaluate_all(
 
     full_experiments = {
         "eda": eda_summary,
+        "deduplication": {
+            "raw_rows": int(len(df_raw)),
+            "duplicates_removed": int(duplicates_removed),
+            "clean_rows": int(len(df)),
+            "clean_class_counts": {int(k): int(v) for k, v in y.value_counts().sort_index().items()},
+            "train_test_exact_overlap": int(test_overlap),
+        },
         "split": {
             "train_size": int(len(X_train)),
             "test_size": int(len(X_test)),

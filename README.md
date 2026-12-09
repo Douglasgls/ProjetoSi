@@ -35,8 +35,9 @@ A identificação de cédulas falsificadas é um problema clássico de classific
 
 ### Decisões de pré-processamento e divisão dos dados
 
-- **Manutenção de duplicados e outliers:** nenhum registro foi excluído automaticamente. Os 24 registros duplicados e os valores extremos em `curtosis` e `entropy` refletem a distribuição real das extrações Wavelet no benchmark oficial da UCI.
-- **Divisão treino/teste:** `80%` para treinamento (`1.097` amostras: 609 genuínas e 488 falsificadas) e `20%` para teste (`275` amostras: 153 genuínas e 122 falsificadas), com `random_state=42` e `stratify=y`.
+- **Remoção de duplicatas exatas antes do split:** na auditoria dos dados originais, foram identificados `24` registros duplicados exatos (todos pertencentes à classe `0` — Genuína). Verificou-se que, sem a remoção prévia, `9` amostras do conjunto de teste seriam cópias exatas de registros presentes no conjunto de treino, causando vazamento de dados (*data leakage*) e resultados artificialmente otimistas. Por isso, as `24` duplicatas exatas são removidas **antes** da divisão treino/teste, resultando em **`1.348` registros únicos** (`738` genuínas e `610` falsificadas) e **sobreposição exata = `0`** entre treino e teste.
+- **Manutenção de outliers:** os valores extremos em `curtosis` e `entropy` não foram excluídos automaticamente, pois refletem a distribuição real das extrações Wavelet.
+- **Divisão treino/teste:** `80%` para treinamento (`1.078` amostras únicas: `590` genuínas e `488` falsificadas) e `20%` para teste (`270` amostras únicas: `148` genuínas e `122` falsificadas), com `random_state=42` e `stratify=y`.
 - **Prevenção de vazamento de dados (data leakage):** o conjunto de teste foi mantido isolado durante toda a seleção de hiperparâmetros (`GridSearchCV` com `StratifiedKFold(n_splits=5)`). Todas as transformações (`SimpleImputer` e `StandardScaler`) estão encapsuladas em `Pipeline` do Scikit-learn.
 
 ### Gráficos da Análise Exploratória (EDA)
@@ -189,15 +190,15 @@ pytest -v
 
 ## 8. Métricas de Avaliação e Resultados Reais
 
-Todos os valores abaixo foram calculados exclusivamente a partir das previsões no **conjunto de teste isolado (`275` amostras: `153` genuínas e `122` falsificadas)**, considerando a **classe 1 (Falsificada)** como classe positiva.
+Todos os valores abaixo foram calculados exclusivamente a partir das previsões no **conjunto de teste isolado (`270` amostras únicas: `148` genuínas e `122` falsificadas, com `0` sobreposição com o treino)**, considerando a **classe 1 (Falsificada)** como classe positiva.
 
 ### 8.1 Tabela comparativa (Conjunto de Teste)
 
 | Modelo | Melhores Hiperparâmetros (CV 5-fold) | F1 Médio (CV) | Acurácia | Precisão | Recall | F1-Score | AUC-ROC |
 |---|---|---:|---:|---:|---:|---:|---:|
 | **KNN** | `n_neighbors=3`, `metric='euclidean'` | 0,9980 | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **1,0000** |
-| **Árvore de Decisão** | `max_depth=7` | 0,9858 | 0,9927 | 0,9839 | 1,0000 | 0,9919 | 0,9935 |
-| **SVM (Extra)** | `kernel='rbf'`, `C=1` | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **1,0000** |
+| **Árvore de Decisão** | `max_depth=7` | 0,9775 | 0,9963 | 1,0000 | 0,9918 | 0,9959 | 0,9959 |
+| **SVM (Extra)** | `kernel='rbf'`, `C=10` | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **1,0000** |
 
 ### 8.2 Gráficos de Avaliação
 
@@ -220,38 +221,39 @@ Todos os valores abaixo foram calculados exclusivamente a partir das previsões 
 ## 9. Análise Científica dos Resultados
 
 1. **Qual modelo apresentou melhor desempenho?**
-   No conjunto de teste, **KNN** e **SVM (kernel RBF)** empataram com desempenho perfeito (`1,0000` em todas as métricas), acertando todas as 275 amostras. Na validação cruzada 5-fold sobre os dados de treino, o **SVM (`kernel='rbf', C=1`)** obteve F1 médio de `1,0000 ± 0,0000`, ligeiramente acima do **KNN** (`0,9980 ± 0,0025`) e da **Árvore de Decisão** (`0,9858 ± 0,0074`).
+   No conjunto de teste (`270` amostras únicas), **KNN** e **SVM (kernel RBF)** empataram com desempenho perfeito (`1,0000` em todas as métricas). Na validação cruzada 5-fold sobre os dados de treino, o **SVM (`kernel='rbf', C=10`)** obteve F1 médio de `1,0000 ± 0,0000`, ligeiramente acima do **KNN** (`0,9980 ± 0,0025`) e da **Árvore de Decisão** (`0,9775 ± 0,0041`).
 
 2. **Qual apresentou melhor equilíbrio entre precisão e recall?**
-   **KNN** e **SVM** alcançaram `Precisão = 1,0000` e `Recall = 1,0000` (`F1 = 1,0000`). A **Árvore de Decisão** também obteve `Recall = 1,0000` (nenhuma cédula falsificada passou despercebida), porém com `Precisão = 0,9839` (`F1 = 0,9919`).
+   **KNN** e **SVM** alcançaram `Precisão = 1,0000` e `Recall = 1,0000` (`F1 = 1,0000`). A **Árvore de Decisão** obteve `Precisão = 1,0000` e `Recall = 0,9918` (`F1 = 0,9959`).
 
 3. **Qual teve melhor AUC-ROC?**
-   **KNN** e **SVM** empataram com `AUC-ROC = 1,0000`, seguidos de perto pela **Árvore de Decisão** com `AUC-ROC = 0,9935`.
+   **KNN** e **SVM** empataram com `AUC-ROC = 1,0000`, seguidos de perto pela **Árvore de Decisão** com `AUC-ROC = 0,9959`.
 
 4. **Quais foram os principais erros observados nas matrizes de confusão?**
-   - **KNN e SVM:** `0` falsos positivos e `0` falsos negativos (`TN = 153`, `TP = 122`).
-   - **Árvore de Decisão:** `2` falsos positivos (`FP = 2` cédulas genuínas classificadas como falsificadas) e `0` falsos negativos (`FN = 0`), com `TN = 151` e `TP = 122`.
+   - **KNN e SVM:** `0` falsos positivos e `0` falsos negativos (`TN = 148`, `TP = 122`).
+   - **Árvore de Decisão:** `0` falsos positivos e apenas `1` falso negativo (`FN = 1` cédula falsificada classificada como genuína), com `TN = 148` e `TP = 121`. No contexto de detecção de falsificação, um falso negativo é o erro mais sensível, o que reforça a vantagem de **KNN** e **SVM** neste cenário.
 
 5. **O KNN foi influenciado pela padronização?**
-   Em um experimento comparativo adicional na validação cruzada (com `K=3` e distância Euclidiana), o KNN obteve F1 médio de `0,9980 ± 0,0025` **com** `StandardScaler` e `1,0000 ± 0,0000` **sem** `StandardScaler` (diferença mínima de `0,0020`). Isso ocorre porque, neste dataset específico, as variáveis de maior amplitude natural (`skewness` e `curtosis`) são também altamente discriminativas, enquanto `entropy` tem menor correlação com a classe. Ainda assim, manter o `StandardScaler` no `Pipeline` é a prática cientificamente recomendada para algoritmos baseados em distância, pois evita dependência arbitrária de escala e manteve `1,0000` no conjunto de teste.
+   Em um experimento comparativo adicional na validação cruzada (com `K=3` e distância Euclidiana), o KNN obteve F1 médio de `0,9980 ± 0,0025` **com** `StandardScaler` e `0,9990 ± 0,0021` **sem** `StandardScaler` (diferença mínima de `0,0010`). Isso ocorre porque, neste dataset específico, as variáveis de maior amplitude natural (`skewness` e `curtosis`) são também altamente discriminativas, enquanto `entropy` tem menor correlação com a classe. Ainda assim, manter o `StandardScaler` no `Pipeline` é a prática cientificamente recomendada para algoritmos baseados em distância, pois evita dependência arbitrária de escala e manteve `1,0000` no conjunto de teste.
 
 6. **A profundidade da árvore influenciou a generalização?**
    Sim, de forma clara na validação cruzada:
-   - `max_depth=3`: F1 treino = `0,9357` vs. F1 CV = `0,9246` (subajuste / *underfitting*).
-   - `max_depth=5`: F1 treino = `0,9900` vs. F1 CV = `0,9753` (ganho expressivo de capacidade).
-   - `max_depth=7`, `10` e `None`: a árvore estabilizou em profundidade real `7` (25 folhas), atingindo F1 treino = `1,0000` e F1 CV = `0,9858 ± 0,0074`. O pequeno desvio entre treino (`1,0000`) e CV (`0,9858`) indica leve tendência a sobreajuste em relação ao SVM e ao KNN, mas com ótima generalização no teste (`0,9927` de acurácia).
+   - `max_depth=3`: F1 treino = `0,9411` vs. F1 CV = `0,9289` (subajuste / *underfitting*).
+   - `max_depth=5`: F1 treino = `0,9923` vs. F1 CV = `0,9671` (ganho expressivo de capacidade).
+   - `max_depth=7`, `10` e `None`: a árvore estabilizou em profundidade real `7` (`23` folhas), atingindo F1 treino = `1,0000` e F1 CV = `0,9775 ± 0,0041`. A diferença entre treino (`1,0000`) e CV (`0,9775`) mostra leve tendência a sobreajuste em relação ao SVM e ao KNN, mas com ótima generalização no teste (`0,9963` de acurácia).
 
 7. **Qual foi o comportamento do SVM com diferentes kernels?**
-   - **Kernel Linear:** alcançou F1 CV de `0,9829` (`C=0.1`), `0,9859` (`C=1`) e `0,9919` (`C=10`). Isso demonstra que as classes são quase linearmente separáveis, mas existe sobreposição não linear na fronteira.
-   - **Kernel RBF:** atingiu F1 CV de `0,9899` (`C=0.1`) e `1,0000` (`C=1` e `C=10`), evidenciando que a projeção não linear do kernel RBF separa perfeitamente as cédulas genuínas das falsificadas neste espaço de características.
+   - **Kernel Linear:** alcançou F1 CV de `0,9939 ± 0,0020` para `C=0.1`, `C=1` e `C=10`. Isso demonstra que as classes são quase linearmente separáveis, mas existe pequena sobreposição não linear na fronteira.
+   - **Kernel RBF:** atingiu F1 CV de `0,9980` (`C=0.1`), `0,9990` (`C=1`) e `1,0000` (`C=10`), evidenciando que a projeção não linear do kernel RBF separa perfeitamente as cédulas genuínas das falsificadas neste espaço de características.
 
 8. **Houve diferença significativa entre os algoritmos?**
-   Todos os três modelos obtiveram desempenho excelente (> `99%` de acurácia e F1 no conjunto de teste), reflexo da alta qualidade discriminativa das características extraídas via Transformação Wavelet. Ainda assim, **SVM (RBF)** e **KNN** superaram a **Árvore de Decisão** por `0,73` ponto percentual de acurácia (evitando os 2 falsos positivos da árvore), enquanto a **Árvore de Decisão** oferece como vantagem adicional a interpretabilidade direta das regras de decisão.
+   Mesmo após remover as `24` duplicatas exatas (eliminando qualquer vazamento entre treino e teste), todos os três modelos obtiveram desempenho excelente (> `99,5%` de acurácia e F1 no conjunto de teste), reflexo da alta qualidade discriminativa das características extraídas via Transformação Wavelet. Ainda assim, **SVM (RBF)** e **KNN** superaram a **Árvore de Decisão** evitando o falso negativo da árvore, enquanto a **Árvore de Decisão** oferece como vantagem a interpretabilidade direta das regras de decisão.
 
 ---
 
 ## 10. Limitações do Projeto
 
 - **Sem processamento de imagens:** a aplicação não recebe fotos ou scans de cédulas; ela depende exclusivamente das quatro variáveis numéricas já extraídas por Transformação Wavelet (`variance`, `skewness`, `curtosis`, `entropy`).
-- **Escopo do dataset:** os modelos foram treinados e validados apenas sobre o conjunto *Banknote Authentication* da UCI (`1.372` amostras) e não devem ser usados para validação financeira real de moedas contemporâneas sem re-treinamento em dados atualizados e pipeline completo de visão computacional.
-- **Presença de 24 duplicatas no benchmark oficial:** mantidas deliberadamente para fidelidade ao conjunto original da UCI, o que pode contribuir para métricas muito próximas de 100% em modelos baseados em vizinhança e kernel.
+- **Escopo do dataset:** os modelos foram treinados e validados apenas sobre o conjunto *Banknote Authentication* da UCI (`1.348` amostras únicas após deduplicação) e não devem ser usados para validação financeira real de moedas contemporâneas sem re-treinamento em dados atualizados e pipeline completo de visão computacional.
+- **Alta separabilidade do benchmark:** como o dataset da UCI possui fronteiras muito bem definidas no espaço Wavelet, métricas próximas a 100% são esperadas mesmo sem duplicatas, mas em dados reais com ruído de captura/iluminação o desempenho tende a ser menor.
+

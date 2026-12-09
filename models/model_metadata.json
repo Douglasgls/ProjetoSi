@@ -1,9 +1,12 @@
 {
   "dataset": {
     "name": "Banknote Authentication (UCI ML Repository ID 267)",
-    "n_rows": 1372,
-    "train_rows": 1097,
-    "test_rows": 275,
+    "raw_rows": 1372,
+    "duplicates_removed": 24,
+    "n_rows": 1348,
+    "train_rows": 1078,
+    "test_rows": 270,
+    "train_test_exact_overlap": 0,
     "random_state": 42,
     "feature_columns": [
       "variance",
@@ -19,26 +22,26 @@
       "variance": {
         "min": -7.0421,
         "max": 6.8248,
-        "mean": 0.4337,
-        "median": 0.4962
+        "mean": 0.4458,
+        "median": 0.5187
       },
       "skewness": {
         "min": -13.7731,
         "max": 12.9516,
-        "mean": 1.9224,
-        "median": 2.3197
+        "mean": 1.909,
+        "median": 2.3342
       },
       "curtosis": {
         "min": -5.2861,
         "max": 17.9274,
-        "mean": 1.3976,
-        "median": 0.6166
+        "mean": 1.4136,
+        "median": 0.6055
       },
       "entropy": {
         "min": -8.5482,
         "max": 2.4495,
-        "mean": -1.1917,
-        "median": -0.5867
+        "mean": -1.1687,
+        "median": -0.5789
       }
     }
   },
@@ -59,13 +62,13 @@
         "auc_roc": 1.0
       },
       "confusion_matrix": {
-        "tn": 153,
+        "tn": 148,
         "fp": 0,
         "fn": 0,
         "tp": 122,
         "matrix": [
           [
-            153,
+            148,
             0
           ],
           [
@@ -81,27 +84,27 @@
       "best_params": {
         "max_depth": 7
       },
-      "best_cv_f1": 0.9858,
+      "best_cv_f1": 0.9775,
       "test_metrics": {
-        "accuracy": 0.9927,
-        "precision": 0.9839,
-        "recall": 1.0,
-        "f1_score": 0.9919,
-        "auc_roc": 0.9935
+        "accuracy": 0.9963,
+        "precision": 1.0,
+        "recall": 0.9918,
+        "f1_score": 0.9959,
+        "auc_roc": 0.9959
       },
       "confusion_matrix": {
-        "tn": 151,
-        "fp": 2,
-        "fn": 0,
-        "tp": 122,
+        "tn": 148,
+        "fp": 0,
+        "fn": 1,
+        "tp": 121,
         "matrix": [
           [
-            151,
-            2
+            148,
+            0
           ],
           [
-            0,
-            122
+            1,
+            121
           ]
         ]
       }
@@ -110,7 +113,7 @@
       "display_name": "SVM",
       "filename": "svm_model.joblib",
       "best_params": {
-        "C": 1,
+        "C": 10,
         "kernel": "rbf"
       },
       "best_cv_f1": 1.0,
@@ -122,13 +125,13 @@
         "auc_roc": 1.0
       },
       "confusion_matrix": {
-        "tn": 153,
+        "tn": 148,
         "fp": 0,
         "fn": 0,
         "tp": 122,
         "matrix": [
           [
-            153,
+            148,
             0
           ],
           [

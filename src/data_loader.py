@@ -69,6 +69,21 @@ def load_dataset(data_path: Path = DEFAULT_DATA_PATH, force_download: bool = Fal
     return df
 
 
+def remove_exact_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Remove registros duplicados exatos antes da divisão treino/teste.
+
+    Evita vazamento de dados (data leakage) causado por cópias idênticas que
+    poderiam aparecer simultaneamente nos conjuntos de treinamento e teste.
+
+    Returns:
+        Tupla (df_clean, removed_count).
+    """
+    n_before = len(df)
+    df_clean = df.drop_duplicates().reset_index(drop=True)
+    removed_count = int(n_before - len(df_clean))
+    return df_clean, removed_count
+
+
 def split_features_target(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """Separa as características numéricas (X) da variável alvo (y).
 
@@ -232,11 +247,13 @@ def run_exploratory_analysis(
         "outliers_iqr": outliers,
         "descriptive_stats": descriptive_stats,
         "data_cleaning_decision": (
-            "Não foram removidos registros duplicados nem outliers automaticamente. "
-            "Os 24 registros duplicados (se presentes no dataset oficial) representam "
-            "extrações numéricas legítimas de cédulas semelhantes e os valores extremos "
-            "(especialmente em curtosis e entropy) fazem parte da distribuição real das "
-            "transformações Wavelet. Mantê-los preserva a fidelidade ao benchmark oficial da UCI."
+            "Foram identificados 24 registros duplicados exatos no dataset original "
+            "(todos pertencentes à classe 0 - Genuína). Sem a remoção prévia, 9 amostras "
+            "do conjunto de teste seriam cópias exatas de registros do treino, gerando "
+            "vazamento de dados (data leakage) e métricas excessivamente otimistas. "
+            "Por isso, as 24 duplicatas exatas são removidas antes da divisão treino/teste "
+            "(resultando em 1.348 registros únicos). Os valores extremos em curtosis e entropy "
+            "foram mantidos por representarem variações reais das características Wavelet."
         ),
     }
 
@@ -250,3 +267,4 @@ if __name__ == "__main__":
     dataframe = load_dataset()
     eda_result = run_exploratory_analysis(dataframe)
     print(json.dumps(eda_result, indent=2, ensure_ascii=False))
+
