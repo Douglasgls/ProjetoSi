@@ -1,0 +1,120 @@
+{
+  "n_rows": 1372,
+  "n_features": 4,
+  "feature_columns": [
+    "variance",
+    "skewness",
+    "curtosis",
+    "entropy"
+  ],
+  "target_column": "class",
+  "dtypes": {
+    "variance": "float64",
+    "skewness": "float64",
+    "curtosis": "float64",
+    "entropy": "float64",
+    "class": "int64"
+  },
+  "missing_values": {
+    "variance": 0,
+    "skewness": 0,
+    "curtosis": 0,
+    "entropy": 0,
+    "class": 0
+  },
+  "total_missing": 0,
+  "duplicate_rows": 24,
+  "class_distribution": {
+    "0": {
+      "label": "Genuína",
+      "count": 762,
+      "percentage": 55.54
+    },
+    "1": {
+      "label": "Falsificada",
+      "count": 610,
+      "percentage": 44.46
+    }
+  },
+  "outliers_iqr": {
+    "variance": {
+      "q1": -1.773,
+      "q3": 2.8215,
+      "iqr": 4.5945,
+      "lower_bound": -8.6647,
+      "upper_bound": 9.7132,
+      "outlier_count": 0,
+      "outlier_percentage": 0.0
+    },
+    "skewness": {
+      "q1": -1.7082,
+      "q3": 6.8146,
+      "iqr": 8.5228,
+      "lower_bound": -14.4924,
+      "upper_bound": 19.5989,
+      "outlier_count": 0,
+      "outlier_percentage": 0.0
+    },
+    "curtosis": {
+      "q1": -1.575,
+      "q3": 3.1792,
+      "iqr": 4.7542,
+      "lower_bound": -8.7063,
+      "upper_bound": 10.3106,
+      "outlier_count": 59,
+      "outlier_percentage": 4.3
+    },
+    "entropy": {
+      "q1": -2.4135,
+      "q3": 0.3948,
+      "iqr": 2.8083,
+      "lower_bound": -6.6258,
+      "upper_bound": 4.6072,
+      "outlier_count": 33,
+      "outlier_percentage": 2.41
+    }
+  },
+  "descriptive_stats": {
+    "variance": {
+      "count": 1372.0,
+      "mean": 0.4337,
+      "std": 2.8428,
+      "min": -7.0421,
+      "25%": -1.773,
+      "50%": 0.4962,
+      "75%": 2.8215,
+      "max": 6.8248
+    },
+    "skewness": {
+      "count": 1372.0,
+      "mean": 1.9224,
+      "std": 5.869,
+      "min": -13.7731,
+      "25%": -1.7082,
+      "50%": 2.3197,
+      "75%": 6.8146,
+      "max": 12.9516
+    },
+    "curtosis": {
+      "count": 1372.0,
+      "mean": 1.3976,
+      "std": 4.31,
+      "min": -5.2861,
+      "25%": -1.575,
+      "50%": 0.6166,
+      "75%": 3.1792,
+      "max": 17.9274
+    },
+    "entropy": {
+      "count": 1372.0,
+      "mean": -1.1917,
+      "std": 2.101,
+      "min": -8.5482,
+      "25%": -2.4134,
+      "50%": -0.5866,
+      "75%": 0.3948,
+      "max": 2.4495
+    }
+  },
+  "data_cleaning_decision": "Não foram removidos registros duplicados nem outliers automaticamente. Os 24 registros duplicados (se presentes no dataset oficial) representam extrações numéricas legítimas de cédulas semelhantes e os valores extremos (especialmente em curtosis e entropy) fazem parte da distribuição real das transformações Wavelet. Mantê-los preserva a fidelidade ao benchmark oficial da UCI."
+}

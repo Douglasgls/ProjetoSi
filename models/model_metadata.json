@@ -1,0 +1,218 @@
+{
+  "dataset": {
+    "name": "Banknote Authentication (UCI ML Repository ID 267)",
+    "n_rows": 1372,
+    "train_rows": 1097,
+    "test_rows": 275,
+    "random_state": 42,
+    "feature_columns": [
+      "variance",
+      "skewness",
+      "curtosis",
+      "entropy"
+    ],
+    "class_labels": {
+      "0": "Genuína",
+      "1": "Falsificada"
+    },
+    "feature_stats": {
+      "variance": {
+        "min": -7.0421,
+        "max": 6.8248,
+        "mean": 0.4337,
+        "median": 0.4962
+      },
+      "skewness": {
+        "min": -13.7731,
+        "max": 12.9516,
+        "mean": 1.9224,
+        "median": 2.3197
+      },
+      "curtosis": {
+        "min": -5.2861,
+        "max": 17.9274,
+        "mean": 1.3976,
+        "median": 0.6166
+      },
+      "entropy": {
+        "min": -8.5482,
+        "max": 2.4495,
+        "mean": -1.1917,
+        "median": -0.5867
+      }
+    }
+  },
+  "models": {
+    "knn": {
+      "display_name": "KNN",
+      "filename": "knn_model.joblib",
+      "best_params": {
+        "metric": "euclidean",
+        "n_neighbors": 3
+      },
+      "best_cv_f1": 0.998,
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "auc_roc": 1.0
+      },
+      "confusion_matrix": {
+        "tn": 153,
+        "fp": 0,
+        "fn": 0,
+        "tp": 122,
+        "matrix": [
+          [
+            153,
+            0
+          ],
+          [
+            0,
+            122
+          ]
+        ]
+      }
+    },
+    "decision_tree": {
+      "display_name": "Árvore de Decisão",
+      "filename": "decision_tree_model.joblib",
+      "best_params": {
+        "max_depth": 7
+      },
+      "best_cv_f1": 0.9858,
+      "test_metrics": {
+        "accuracy": 0.9927,
+        "precision": 0.9839,
+        "recall": 1.0,
+        "f1_score": 0.9919,
+        "auc_roc": 0.9935
+      },
+      "confusion_matrix": {
+        "tn": 151,
+        "fp": 2,
+        "fn": 0,
+        "tp": 122,
+        "matrix": [
+          [
+            151,
+            2
+          ],
+          [
+            0,
+            122
+          ]
+        ]
+      }
+    },
+    "svm": {
+      "display_name": "SVM",
+      "filename": "svm_model.joblib",
+      "best_params": {
+        "C": 1,
+        "kernel": "rbf"
+      },
+      "best_cv_f1": 1.0,
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "auc_roc": 1.0
+      },
+      "confusion_matrix": {
+        "tn": 153,
+        "fp": 0,
+        "fn": 0,
+        "tp": 122,
+        "matrix": [
+          [
+            153,
+            0
+          ],
+          [
+            0,
+            122
+          ]
+        ]
+      }
+    }
+  },
+  "examples": {
+    "genuine": [
+      {
+        "variance": 3.6216,
+        "skewness": 8.6661,
+        "curtosis": -2.8073,
+        "entropy": -0.44699,
+        "class": 0
+      },
+      {
+        "variance": 4.5459,
+        "skewness": 8.1674,
+        "curtosis": -2.4586,
+        "entropy": -1.4621,
+        "class": 0
+      },
+      {
+        "variance": 3.866,
+        "skewness": -2.6383,
+        "curtosis": 1.9242,
+        "entropy": 0.10645,
+        "class": 0
+      },
+      {
+        "variance": 3.4566,
+        "skewness": 9.5228,
+        "curtosis": -4.0112,
+        "entropy": -3.5944,
+        "class": 0
+      },
+      {
+        "variance": 0.32924,
+        "skewness": -4.4552,
+        "curtosis": 4.5718,
+        "entropy": -0.9888,
+        "class": 0
+      }
+    ],
+    "forged": [
+      {
+        "variance": -1.3971,
+        "skewness": 3.3191,
+        "curtosis": -1.3927,
+        "entropy": -1.9948,
+        "class": 1
+      },
+      {
+        "variance": 0.39012,
+        "skewness": -0.14279,
+        "curtosis": -0.031994,
+        "entropy": 0.35084,
+        "class": 1
+      },
+      {
+        "variance": -1.6677,
+        "skewness": -7.1535,
+        "curtosis": 7.8929,
+        "entropy": 0.96765,
+        "class": 1
+      },
+      {
+        "variance": -3.8483,
+        "skewness": -12.8047,
+        "curtosis": 15.6824,
+        "entropy": -1.281,
+        "class": 1
+      },
+      {
+        "variance": -3.5681,
+        "skewness": -8.213,
+        "curtosis": 10.083,
+        "entropy": 0.96765,
+        "class": 1
+      }
+    ]
+  }
+}
