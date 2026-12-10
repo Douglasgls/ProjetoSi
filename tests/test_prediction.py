@@ -14,6 +14,7 @@ from src.data_loader import (
     FEATURE_COLUMNS,
     TARGET_COLUMN,
     load_dataset,
+    remove_exact_duplicates,
     split_features_target,
 )
 from src.prediction import (
@@ -52,15 +53,25 @@ def test_split_features_and_target():
     assert set(y.unique()) == {0, 1}
 
 
-def test_stratified_train_test_split():
-    """Verifica se a divisão 80/20 preserva a proporção de classes (stratify=y)."""
-    df = load_dataset(DEFAULT_DATA_PATH)
-    X, y = split_features_target(df)
+def test_remove_exact_duplicates_and_no_train_test_leakage():
+    """Verifica remoção das 24 duplicatas exatas e ausência de sobreposição treino/teste."""
+    df_raw = load_dataset(DEFAULT_DATA_PATH)
+    df_clean, removed = remove_exact_duplicates(df_raw)
+
+    assert removed == 24
+    assert len(df_clean) == 1348
+    assert int(df_clean.duplicated().sum()) == 0
+
+    X, y = split_features_target(df_clean)
     X_train, X_test, y_train, y_test = split_train_test(X, y)
 
-    assert len(X_train) == 1097
-    assert len(X_test) == 275
+    assert len(X_train) == 1078
+    assert len(X_test) == 270
     assert abs(y_train.mean() - y_test.mean()) < 0.01
+
+    train_tuples = set(map(tuple, X_train.to_numpy()))
+    overlap = sum(1 for row in X_test.to_numpy() if tuple(row) in train_tuples)
+    assert overlap == 0
 
 
 def test_pipelines_configuration():
@@ -164,3 +175,4 @@ def test_load_model_invalid_key():
     """Garante tratamento de exceção ao solicitar uma chave de modelo inexistente."""
     with pytest.raises(ValueError, match="inválido"):
         load_model("modelo_inexistente")
+

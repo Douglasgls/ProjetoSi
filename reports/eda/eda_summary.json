@@ -116,5 +116,5 @@
       "max": 2.4495
     }
   },
-  "data_cleaning_decision": "Não foram removidos registros duplicados nem outliers automaticamente. Os 24 registros duplicados (se presentes no dataset oficial) representam extrações numéricas legítimas de cédulas semelhantes e os valores extremos (especialmente em curtosis e entropy) fazem parte da distribuição real das transformações Wavelet. Mantê-los preserva a fidelidade ao benchmark oficial da UCI."
+  "data_cleaning_decision": "Foram identificados 24 registros duplicados exatos no dataset original (todos pertencentes à classe 0 - Genuína). Sem a remoção prévia, 9 amostras do conjunto de teste seriam cópias exatas de registros do treino, gerando vazamento de dados (data leakage) e métricas excessivamente otimistas. Por isso, as 24 duplicatas exatas são removidas antes da divisão treino/teste (resultando em 1.348 registros únicos). Os valores extremos em curtosis e entropy foram mantidos por representarem variações reais das características Wavelet."
 }

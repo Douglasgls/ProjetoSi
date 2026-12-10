@@ -114,3 +114,4 @@ def predict_banknote(
             "entropy": float(entropy),
         },
     }
+

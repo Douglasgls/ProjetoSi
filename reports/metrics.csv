@@ -1,4 +1,4 @@
 Modelo,Acurácia,Precisão,Recall,F1-Score,AUC-ROC
 KNN,1.0,1.0,1.0,1.0,1.0
-Árvore de Decisão,0.9927,0.9839,1.0,0.9919,0.9935
+Árvore de Decisão,0.9963,1.0,0.9918,0.9959,0.9959
 SVM,1.0,1.0,1.0,1.0,1.0

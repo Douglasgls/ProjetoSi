@@ -242,3 +242,4 @@ def build_metrics_table(evaluations: dict[str, dict[str, Any]]) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+

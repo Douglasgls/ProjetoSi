@@ -240,7 +240,16 @@ def main() -> None:
                 )
 
     with tab_comparison:
-        st.subheader("Desempenho Real no Conjunto de Teste (20% — 275 amostras)")
+        ds_info = metadata["dataset"]
+        st.subheader(
+            f"Desempenho Real no Conjunto de Teste (20% — {ds_info['test_rows']} amostras únicas)"
+        )
+        st.caption(
+            f"Dataset original: {ds_info['raw_rows']} registros | "
+            f"Duplicatas exatas removidas antes do split: {ds_info['duplicates_removed']} | "
+            f"Registros únicos utilizados: {ds_info['n_rows']} "
+            f"({ds_info['train_rows']} treino / {ds_info['test_rows']} teste)."
+        )
         metrics_df = get_metrics_table()
         if metrics_df is not None:
             st.dataframe(metrics_df, width="stretch", hide_index=True)
